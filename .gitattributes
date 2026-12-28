@@ -1,0 +1,3 @@
+# Preserve the bytes of the imported vendor release across checkouts.
+* -text
+*.o_shipped binary
