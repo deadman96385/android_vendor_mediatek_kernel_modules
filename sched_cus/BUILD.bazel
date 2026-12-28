@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+
+kernel_module(
+    name = "mtk_em",
+    srcs = glob(
+        ["**"],
+        exclude = [
+            "**/.*",
+            "**/.*/**",
+            "**/*.ko",
+            "**/*.mod",
+            "**/*.mod.c",
+            "**/*.o",
+            "**/Module.symvers",
+            "**/modules.order",
+            "BUILD.bazel",
+        ],
+    ) + ["//kernel_device_modules-6.12:device_headers"],
+    outs = ["mtk_em.ko"],
+    generate_btf = True,
+    kernel_build = "//kernel_device_modules-6.12:mt6858",
+    visibility = ["//kernel_device_modules-6.12:__pkg__"],
+    deps = ["//kernel_device_modules-6.12:mt6858_device_modules"],
+)

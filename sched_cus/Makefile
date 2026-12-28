@@ -1,18 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
-obj-m += mtk_em.o
-mtk_em-y := mtk_em_main.o prebuilt_mtk_em_build_utility_cfi_int.o prebuilt_em_int_cfi_int.o \
-	prebuilt_core_ctl_int_cfi_int.o
-source_dir := $(src)/src/mtk_em
-$(obj)/mtk_em_main.o: $(source_dir)/mtk_em_main.c FORCE
-	$(call if_changed_rule,cc_o_c)
-$(obj)/prebuilt_mtk_em_build_utility_cfi_int.o: $(source_dir)/mtk_em_build_utility_cfi_int.o_shipped FORCE
-	$(call if_changed,copy)
-$(obj)/prebuilt_em_int_cfi_int.o: $(source_dir)/v3/em_int_cfi_int.o_shipped FORCE
-	$(call if_changed,copy)
-$(obj)/prebuilt_core_ctl_int_cfi_int.o: $(source_dir)/core_ctl/core_ctl_int_cfi_int.o_shipped FORCE
-	$(call if_changed,copy)
-ccflags-y += -I$(MTK_KERNEL_MODULES)/sched_cus/src/mtk_em \
-	-I$(DEVICE_MODULES_DIR)/drivers/misc/mediatek/sched -I$(srctree)/kernel \
-	-I$(DEVICE_MODULES_DIR)/include/compat/db5e9c03/include -I$(DEVICE_MODULES_DIR)/include
-CFLAGS_mtk_em_main.o += -flto
+# Match the LTO note in the shipped energy model objects.
+.PHONY: modules modules_install
+modules modules_install:
+	+$(MAKE) -C "$(KERNEL_SRC)" O="$(O)" M="$(M)" \
+		KBUILD_EXTRA_SYMBOLS="$(abspath $(O)/../kernel_device_modules-6.12/Module.symvers)" \
+		DEVICE_MODULES_DIR="$(abspath $(CURDIR)/../../../../kernel_device_modules-6.12)" \
+		MTK_KERNEL_MODULES="$(abspath $(CURDIR)/..)" \
+		CFLAGS_$(patsubst /%,%,$(M))/.module-common.o=-DCONFIG_LTO=1 $@
